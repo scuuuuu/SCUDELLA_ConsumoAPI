@@ -1,4 +1,8 @@
 package org.example;
 
-public record Pokemon() {
+import java.util.List;
+
+//record immutabile
+public record Pokemon(int id, String name, List<Types> types) {
+
 }
