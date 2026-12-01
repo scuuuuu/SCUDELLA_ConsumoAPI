@@ -1,9 +1,8 @@
 package org.example;
 
-import java.sql.Connection;
-import java.sql.DriverManager;
-import java.sql.PreparedStatement;
-import java.sql.SQLException;
+import java.sql.*;
+import java.util.ArrayList;
+import java.util.List;
 
 public class Database {
     private Connection connection;
@@ -31,6 +30,34 @@ public class Database {
             statement.setString(3,pokemon.types().getFirst().type().name());
             statement.setString(4,pokemon.types().getLast().type().name());
             statement.execute();
+        }catch(SQLException e){
+            throw new SQLException("Errore");
+        }
+    }
+
+    public Pokemon getPokemon(int id) throws SQLException {
+        if(!testConnection()){
+            throw new SQLException();
+        }
+        String query =  "SELECT * FROM Pokemon WHERE IdPokemon = ?";
+        try{
+            PreparedStatement statement = connection.prepareStatement(query);
+            statement.setInt(1, id);
+            ResultSet set=statement.executeQuery();
+            if(set.next()){
+                int idPokemon=set.getInt("IdPokemon");
+                String name=set.getString("Nome");
+                Type tipo1=new Type(set.getString("Tipo1"));
+                Type tipo2=new Type(set.getString("Tipo2"));
+                Types types1=new Types(tipo1);
+                Types types2=new Types(tipo2);
+                List<Types> lista=new ArrayList<Types>();
+                lista.add(types1);
+                lista.add(types2);
+                return new Pokemon(idPokemon,name,lista);
+            }else{
+                return null;
+            }
         }catch(SQLException e){
             throw new SQLException("Errore");
         }

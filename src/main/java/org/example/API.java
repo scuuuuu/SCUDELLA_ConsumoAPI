@@ -37,5 +37,21 @@ public static API getInstance() {
         return gson.fromJson(response.body(), Pokemon.class);//gli attributi devono avere lo stesso nome di quelli del json senno scoppia
         //viene deserializzato solo i parametri che gli vengono passati
     }
+    public Pokemon getPokemonById(int id) throws IOException, InterruptedException {
+        HttpRequest request = HttpRequest.newBuilder()
+                .GET()
+                .uri(URI.create(urlBase + "/pokemon/" + id))
+                .build();
+
+        HttpResponse<String> response=client.send(request,HttpResponse.BodyHandlers.ofString());
+        if(response.statusCode()!=200){
+            throw new IOException("Errore: "+response.statusCode());
+        }
+
+        Gson gson = new Gson();
+
+        Pokemon pokemon = gson.fromJson(response.body(),Pokemon.class);
+        return pokemon;
+    }
 
 }
